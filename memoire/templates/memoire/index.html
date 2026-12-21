@@ -1,0 +1,81 @@
+Set-Location C:\Users\User\Scriptorium
+
+@'
+{% extends "memoire/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="scriptorium-entete">
+  <div class="bandeau-institutionnel">
+    <p class="institution-nom">Université de Lille — Scriptorium</p>
+    <h1>{{ circuit_actif.titre }}</h1>
+    {% if circuit_actif.description %}
+      <p class="circuit-description">{{ circuit_actif.description }}</p>
+    {% endif %}
+  </div>
+
+  <nav class="navigation-ailes" aria-label="Choix du circuit">
+    {% for c in circuits %}
+      <a href="?circuit={{ c.slug }}" class="bouton-aile {% if c.slug == circuit_actif.slug %}actif{% endif %}">
+        {{ c.titre }}
+      </a>
+    {% endfor %}
+  </nav>
+</section>
+
+<section class="cascade-container" aria-label="Parcours en cascade">
+  <ol class="cascade-liste">
+    {% for etape in etapes %}
+      <li class="palier {% if etape.id in etapes_validees_ids %}valide{% endif %} {% if forloop.first or etape.id in etapes_validees_ids %}deverrouille{% endif %}"
+          data-etape-id="{{ etape.id }}">
+        <button type="button" class="palier-tete" aria-expanded="false" data-action="ouvrir-palier">
+          <span class="numero-palier">{{ etape.ordre }}</span>
+          <span class="palier-titre">{{ etape.titre }}</span>
+          <span class="sceau-etat">
+            {% if etape.id in etapes_validees_ids %}Sceau émeraude{% else %}+{{ etape.points }} pts{% endif %}
+          </span>
+        </button>
+
+        <div class="palier-corps" hidden>
+          <p class="palier-enonce">{{ etape.enonce }}</p>
+
+          {% if etape.indice %}
+            <details class="palier-indice">
+              <summary>Consulter un indice</summary>
+              <p>{{ etape.indice }}</p>
+            </details>
+          {% endif %}
+
+          {% if etape.id in etapes_validees_ids %}
+            <div class="palier-valide-bloc">
+              <p class="message-succes">Étape validée — Sceau émeraude apposé.</p>
+              {% if etape.explication %}
+                <p class="palier-explication">{{ etape.explication }}</p>
+              {% endif %}
+            </div>
+          {% else %}
+            <form method="post" action="" class="formulaire-reponse" data-etape-id="{{ etape.id }}">
+              {% csrf_token %}
+              <input type="hidden" name="etape_id" value="{{ etape.id }}">
+              <label for="reponse-{{ etape.id }}">Votre réponse :</label>
+              <div class="champ-action">
+                <input type="text"
+                       id="reponse-{{ etape.id }}"
+                       name="reponse"
+                       placeholder="Saisissez votre réponse…"
+                       autocomplete="off"
+                       required>
+                <button type="submit" class="bouton-valider">Sceller l'étape</button>
+              </div>
+              <p class="feedback-reponse" aria-live="polite"></p>
+            </form>
+          {% endif %}
+        </div>
+      </li>
+    {% empty %}
+      <li class="palier-vide">Aucune étape trouvée pour ce circuit.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
+'@ | Set-Content -Path .\memoire\templates\memoire\index.html -Encoding utf8

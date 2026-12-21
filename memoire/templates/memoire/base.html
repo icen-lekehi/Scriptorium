@@ -1,0 +1,335 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Scriptorium — Université de Lille{% endblock %}</title>
+  <style>
+    :root {
+      --parchemin: #f6f1e7;
+      --parchemin-fonce: #eadfc9;
+      --bois-sombre: #2c1e16;
+      --bois-moyen: #4a3223;
+      --or: #c59b27;
+      --or-clair: #e3c261;
+      --emeraude: #1f6f54;
+      --encre: #231914;
+      --encre-douce: #5c493b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bois-sombre);
+      background-image: radial-gradient(circle at top, #432e21 0%, var(--bois-sombre) 70%);
+      color: var(--encre);
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .cadre-scriptorium {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--parchemin);
+      border: 4px solid var(--bois-moyen);
+      outline: 2px solid var(--or);
+      outline-offset: -10px;
+      border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 2.25rem 2rem;
+    }
+
+    .scriptorium-entete {
+      border-bottom: 2px solid rgba(197, 155, 39, 0.55);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .institution-nom {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bois-moyen);
+      font-weight: bold;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+      color: var(--bois-sombre);
+    }
+
+    .circuit-description {
+      margin: 0;
+      color: var(--encre-douce);
+      line-height: 1.55;
+    }
+
+    .navigation-ailes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .bouton-aile {
+      text-decoration: none;
+      color: var(--bois-sombre);
+      background: var(--parchemin-fonce);
+      border: 1.5px solid var(--bois-moyen);
+      border-radius: 4px;
+      padding: 0.55rem 1rem;
+      font-weight: bold;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bouton-aile:hover,
+    .bouton-aile.actif {
+      background: var(--bois-moyen);
+      color: var(--or-clair);
+      border-color: var(--or);
+    }
+
+    .cascade-liste {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .palier {
+      background: rgba(255, 252, 245, 0.72);
+      border: 1.5px solid var(--bois-moyen);
+      border-left: 6px solid var(--encre-douce);
+      border-radius: 4px;
+      overflow: hidden;
+      opacity: 0.65;
+    }
+
+    .palier.deverrouille {
+      opacity: 1;
+      border-left-color: var(--or);
+    }
+
+    .palier.valide {
+      border-left-color: var(--emeraude);
+    }
+
+    .palier-tete {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1rem 1.2rem;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--encre);
+      font-family: inherit;
+      font-size: 1.05rem;
+    }
+
+    .numero-palier {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--bois-moyen);
+      color: var(--or-clair);
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .palier-titre {
+      flex: 1;
+      font-weight: bold;
+    }
+
+    .sceau-etat {
+      font-size: 0.85rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--or);
+      background: var(--parchemin-fonce);
+      color: var(--bois-sombre);
+      white-space: nowrap;
+    }
+
+    .palier.valide .sceau-etat {
+      background: var(--emeraude);
+      border-color: var(--emeraude);
+      color: #fff;
+    }
+
+    .palier-corps {
+      padding: 0 1.2rem 1.25rem 4.05rem;
+      border-top: 1px dashed rgba(74, 50, 35, 0.25);
+    }
+
+    .palier-enonce {
+      line-height: 1.6;
+      margin: 1rem 0 0.85rem;
+    }
+
+    .palier-indice {
+      margin-bottom: 1rem;
+      color: var(--encre-douce);
+    }
+
+    .champ-action {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .champ-action input[type="text"] {
+      flex: 1;
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid var(--bois-moyen);
+      border-radius: 4px;
+      background: #fffdf9;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .bouton-valider {
+      padding: 0.6rem 1.1rem;
+      border: 1.5px solid var(--or);
+      border-radius: 4px;
+      background: var(--bois-moyen);
+      color: var(--or-clair);
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .message-succes {
+      color: var(--emeraude);
+      font-weight: bold;
+    }
+
+    .feedback-reponse {
+      margin: 0.5rem 0 0;
+      min-height: 1.2em;
+      font-weight: bold;
+    }
+
+    .pied-scriptorium {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(74, 50, 35, 0.25);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--encre-douce);
+    }
+
+    .pied-scriptorium a {
+      color: var(--bois-moyen);
+      font-weight: bold;
+    }
+
+    @media (max-width: 640px) {
+      .cadre-scriptorium {
+        padding: 1.25rem 1rem;
+      }
+
+      .palier-corps {
+        padding-left: 1.2rem;
+      }
+
+      .champ-action {
+        flex-direction: column;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <main class="cadre-scriptorium">
+    {% if messages %}
+      <ul class="messages-scriptorium">
+        {% for message in messages %}
+          <li class="message-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="pied-scriptorium">
+      <span>Scriptorium — Chaîne éditoriale &amp; cycle de vie des archives</span>
+      <a href="/admin/">Administration</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(";").shift();
+        return "";
+      }
+
+      document.querySelectorAll('[data-action="ouvrir-palier"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const palier = btn.closest(".palier");
+          if (!palier || !palier.classList.contains("deverrouille")) return;
+          const corps = palier.querySelector(".palier-corps");
+          if (!corps) return;
+          const estOuvert = btn.getAttribute("aria-expanded") === "true";
+          btn.setAttribute("aria-expanded", String(!estOuvert));
+          corps.hidden = estOuvert;
+        });
+      });
+
+      document.querySelectorAll(".formulaire-reponse").forEach((form) => {
+        form.addEventListener("submit", async (event) => {
+          const actionUrl = form.getAttribute("action");
+          if (!actionUrl) return; // Laisse le POST standard si aucune URL AJAX n'est définie
+
+          event.preventDefault();
+          const feedback = form.querySelector(".feedback-reponse");
+          const formData = new FormData(form);
+
+          try {
+            const response = await fetch(actionUrl, {
+              method: "POST",
+              headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+                "X-Requested-With": "XMLHttpRequest",
+              },
+              body: formData,
+            });
+            const data = await response.json();
+            if (feedback) {
+              feedback.textContent = data.message || (data.valide ? "Étape validée." : "Réponse incorrecte.");
+            }
+            if (data.valide) {
+              window.location.reload();
+            }
+          } catch (err) {
+            if (feedback) {
+              feedback.textContent = "Erreur de communication avec le serveur.";
+            }
+          }
+        });
+      });
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

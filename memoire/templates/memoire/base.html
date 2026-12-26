@@ -71,6 +71,33 @@
       line-height: 1.55;
     }
 
+    .barre-progression {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--parchemin-fonce);
+      border: 1px solid rgba(74, 50, 35, 0.35);
+      border-radius: 4px;
+    }
+
+    .formulaire-reset {
+      margin-left: auto;
+    }
+
+    .bouton-secondaire {
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--bois-moyen);
+      border-radius: 4px;
+      background: #fffdf9;
+      color: var(--bois-sombre);
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
     .navigation-ailes {
       display: flex;
       flex-wrap: wrap;
@@ -120,6 +147,10 @@
 
     .palier.valide {
       border-left-color: var(--emeraude);
+    }
+
+    .palier.verrouille .palier-tete {
+      cursor: not-allowed;
     }
 
     .palier-tete {
@@ -218,10 +249,32 @@
       font-weight: bold;
     }
 
-    .feedback-reponse {
-      margin: 0.5rem 0 0;
-      min-height: 1.2em;
-      font-weight: bold;
+    .message-verrouille {
+      color: var(--encre-douce);
+      font-style: italic;
+    }
+
+    .messages-scriptorium {
+      list-style: none;
+      margin: 0 0 1.25rem;
+      padding: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .messages-scriptorium li {
+      padding: 0.65rem 0.9rem;
+      border-radius: 4px;
+      border-left: 4px solid var(--bois-moyen);
+      background: var(--parchemin-fonce);
+    }
+
+    .messages-scriptorium .message-success {
+      border-left-color: var(--emeraude);
+    }
+
+    .messages-scriptorium .message-error {
+      border-left-color: #9e2a2b;
     }
 
     .pied-scriptorium {
@@ -277,13 +330,6 @@
 
   <script>
     (function () {
-      function getCookie(name) {
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop().split(";").shift();
-        return "";
-      }
-
       document.querySelectorAll('[data-action="ouvrir-palier"]').forEach((btn) => {
         btn.addEventListener("click", () => {
           const palier = btn.closest(".palier");
@@ -293,39 +339,6 @@
           const estOuvert = btn.getAttribute("aria-expanded") === "true";
           btn.setAttribute("aria-expanded", String(!estOuvert));
           corps.hidden = estOuvert;
-        });
-      });
-
-      document.querySelectorAll(".formulaire-reponse").forEach((form) => {
-        form.addEventListener("submit", async (event) => {
-          const actionUrl = form.getAttribute("action");
-          if (!actionUrl) return; // Laisse le POST standard si aucune URL AJAX n'est définie
-
-          event.preventDefault();
-          const feedback = form.querySelector(".feedback-reponse");
-          const formData = new FormData(form);
-
-          try {
-            const response = await fetch(actionUrl, {
-              method: "POST",
-              headers: {
-                "X-CSRFToken": getCookie("csrftoken"),
-                "X-Requested-With": "XMLHttpRequest",
-              },
-              body: formData,
-            });
-            const data = await response.json();
-            if (feedback) {
-              feedback.textContent = data.message || (data.valide ? "Étape validée." : "Réponse incorrecte.");
-            }
-            if (data.valide) {
-              window.location.reload();
-            }
-          } catch (err) {
-            if (feedback) {
-              feedback.textContent = "Erreur de communication avec le serveur.";
-            }
-          }
         });
       });
     })();

@@ -1,0 +1,400 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-circuit="circuit-du-livre" data-motion="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scriptorium — Spécimen du système de motion design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/scriptorium.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/motion.css' %}">
+  <style>
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+    .demo-card {
+      background: var(--bristol);
+      border: 1px solid var(--rule-warm);
+      border-top: 3px solid var(--ink);
+      border-radius: var(--radius-card);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-slip);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .demo-card h2 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      margin: 0 0 0.15rem;
+    }
+    .demo-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+    .demo-stage {
+      background: var(--paper);
+      border: 1px dashed var(--rule-warm);
+      border-radius: var(--radius-card);
+      padding: 0.9rem;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+    .demo-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .magnet-slot {
+      background: var(--bristol);
+      border: 1px solid var(--rule-warm);
+      min-height: 54px;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .magnet-slot__label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .magnet-chip {
+      display: inline-block;
+      padding: 0.22rem 0.45rem;
+      background: var(--leather);
+      color: var(--bristol);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      border-radius: 1px;
+      cursor: grab;
+      text-align: center;
+    }
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.45rem;
+      border: 1px solid var(--rule-warm);
+      background: var(--bristol);
+    }
+    .swatch i {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 1px solid rgba(28, 25, 23, 0.25);
+    }
+    .motion-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: var(--paper);
+      border: 1px solid var(--rule-warm);
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-card);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="ledger-bar">
+    <div class="ledger-bar__inner">
+      <a href="{% url 'memoire:index' %}" class="brand-mark">
+        <span class="brand-mark__name">Scriptorium</span>
+        <span class="brand-mark__sub">Spécimen · 8 animations d'archive</span>
+      </a>
+      <nav class="ledger-bar__nav">
+        <a href="{% url 'memoire:index' %}" class="ledger-link">← Retour au registre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="dossier-head">
+      <div class="dossier-head__top">
+        <div>
+          <p class="eyebrow">Atelier de design d'interaction · HTML / CSS / JS vanilla</p>
+          <h1 class="dossier-title">Spécimen de motion design Scriptorium</h1>
+          <p class="dossier-desc">
+            Durées courtes (150–350 ms), ressorts amortis légers, aucun effet gadget.
+            Utilisez la bascule ci-contre pour simuler <code>prefers-reduced-motion: reduce</code>.
+          </p>
+          <div class="palette-row" aria-label="Palette éditoriale">
+            <span class="swatch"><i style="background:#F2ECE0"></i>#F2ECE0</span>
+            <span class="swatch"><i style="background:#E6DECB"></i>#E6DECB</span>
+            <span class="swatch"><i style="background:#FBF8F1"></i>#FBF8F1</span>
+            <span class="swatch"><i style="background:#1C1917"></i>#1C1917</span>
+            <span class="swatch"><i style="background:#6F262B"></i>#6F262B</span>
+            <span class="swatch"><i style="background:#244052"></i>#244052</span>
+            <span class="swatch"><i style="background:#9C742B"></i>#9C742B</span>
+            <span class="swatch"><i style="background:#2E6347"></i>#2E6347</span>
+            <span class="swatch"><i style="background:#992B2B"></i>#992B2B</span>
+          </div>
+        </div>
+        <button type="button" class="motion-toggle" id="toggle-reduced-motion" aria-pressed="false">
+          <span>prefers-reduced-motion :</span>
+          <strong id="motion-state-label">Normal</strong>
+        </button>
+      </div>
+    </section>
+
+    <section class="demo-grid">
+      <!-- 1. Tampon d'archivage -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">01 · Validation</p>
+          <h2>Tampon d'archivage</h2>
+          <p>Frappe sèche avec empreinte texturée lors de l'enregistrement d'un verdict.</p>
+        </div>
+        <div class="demo-stage" style="align-items:center;">
+          <span class="sc-stamp sc-stamp--valid" id="demo-stamp">VRAI</span>
+        </div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn--quiet btn--sm" data-demo-stamp="VRAI|valid">Frapper VRAI</button>
+          <button type="button" class="btn btn--quiet btn--sm" data-demo-stamp="FAUX|error">Frapper FAUX</button>
+          <button type="button" class="btn btn--quiet btn--sm" data-demo-stamp="CLOS|neutral">Frapper CLOS</button>
+        </div>
+      </article>
+
+      <!-- 2. Aimantation sur l'étagère -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">02 · Drag &amp; drop</p>
+          <h2>Aimantation sur l'étagère</h2>
+          <p>Déposez la cote dans un rayon (ou cliquez pour la déplacer) avec micro-rebond amorti.</p>
+        </div>
+        <div class="demo-stage" data-magnet-sandbox>
+          <div class="demo-slots">
+            <div class="magnet-slot" data-slot-label="Rayon 000">
+              <span class="magnet-slot__label">000</span>
+              <span class="magnet-chip" draggable="true" data-magnet-chip="L-016">L-016</span>
+            </div>
+            <div class="magnet-slot" data-slot-label="Rayon 300">
+              <span class="magnet-slot__label">300</span>
+            </div>
+            <div class="magnet-slot" data-slot-label="Rayon 900">
+              <span class="magnet-slot__label">900</span>
+            </div>
+          </div>
+          <span class="mono" style="font-size:0.72rem;color:var(--ink-muted);" data-magnet-status>Glissez L-016 ou cliquez dessus.</span>
+        </div>
+        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">Accessible au clavier et au clic simple.</span>
+      </article>
+
+      <!-- 3. Marque-page élastique -->
+      <article class="demo-card sc-bookmark-wrap" id="demo-bookmark-card">
+        <div class="sc-bookmark-ribbon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M3 2.2A1.2 1.2 0 0 1 4.2 1h7.6A1.2 1.2 0 0 1 13 2.2v12.1l-5-2.9-5 2.9V2.2Z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">03 · File « À revoir »</p>
+          <h2>Marque-page élastique</h2>
+          <p>Ruban tissé qui descend sur la fiche bristol lors du marquage en révision.</p>
+        </div>
+        <div class="demo-stage">
+          <span class="mono" style="font-size:0.76rem;">Cote A-024 · ISAD(G)</span>
+          <span style="font-size:0.86rem;color:var(--ink-muted);">Description hiérarchique du fonds au dossier.</span>
+        </div>
+        <button type="button" class="btn btn--quiet btn--sm" id="demo-bookmark-btn">Poser le marque-page</button>
+      </article>
+
+      <!-- 4. Trieuse de fiches bristol -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">04 · Filtrage</p>
+          <h2>Trieuse de fiches bristol</h2>
+          <p>Réorganisation en éventail court lors d'un changement de filtre ou de recherche.</p>
+        </div>
+        <div class="demo-stage">
+          <div style="display:grid;gap:0.35rem;" id="demo-sorter">
+            <div class="index-card sc-sorter-item is-valid" style="padding:0.35rem 0.6rem;">
+              <span class="index-card__cote">L-011</span><span class="index-card__title">ISBN</span>
+            </div>
+            <div class="index-card sc-sorter-item is-error" style="padding:0.35rem 0.6rem;">
+              <span class="index-card__cote">A-004</span><span class="index-card__title">DUA</span>
+            </div>
+            <div class="index-card sc-sorter-item is-review" style="padding:0.35rem 0.6rem;">
+              <span class="index-card__cote">A-023</span><span class="index-card__title">EAD</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn--quiet btn--sm" id="demo-sorter-btn">Trier en éventail</button>
+      </article>
+
+      <!-- 5. Bascule Mode rayon / Mode table (FLIP) -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">05 · Disposition FLIP</p>
+          <h2>Mode rayon / Mode table</h2>
+          <p>Transition géométrique fluide (First, Last, Invert, Play) entre liste et grille.</p>
+        </div>
+        <div class="demo-stage">
+          <div class="cards-container" data-view="rayon" id="demo-flip-grid">
+            <div class="index-card sc-flip-item is-valid" style="min-height:auto;padding:0.4rem 0.55rem;">
+              <span class="index-card__cote">C01</span><span class="index-card__title">Marchés</span>
+            </div>
+            <div class="index-card sc-flip-item" style="min-height:auto;padding:0.4rem 0.55rem;">
+              <span class="index-card__cote">C02</span><span class="index-card__title">Signalement</span>
+            </div>
+            <div class="index-card sc-flip-item is-review" style="min-height:auto;padding:0.4rem 0.55rem;">
+              <span class="index-card__cote">C03</span><span class="index-card__title">Cotation</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="btn btn--quiet btn--sm" data-demo-flip="rayon">Mode rayon</button>
+          <button type="button" class="btn btn--quiet btn--sm" data-demo-flip="table">Mode table</button>
+        </div>
+      </article>
+
+      <!-- 6. Étagère qui se remplit -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">06 · Progression</p>
+          <h2>Étagère qui se remplit</h2>
+          <p>Dos de livres qui se rangent un par un au lieu d'une barre de progression générique.</p>
+        </div>
+        <div class="demo-stage">
+          <div class="shelf-rail shelf-rail--chapter" id="demo-shelf">
+            <span class="shelf-spine is-valid"></span>
+            <span class="shelf-spine is-valid"></span>
+            <span class="shelf-spine is-valid"></span>
+            <span class="shelf-spine is-error"></span>
+            <span class="shelf-spine is-valid"></span>
+            <span class="shelf-spine is-review"></span>
+            <span class="shelf-spine"></span>
+            <span class="shelf-spine"></span>
+            <span class="shelf-spine"></span>
+            <span class="shelf-spine"></span>
+          </div>
+          <span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">Coffre 01 · 4/10 validés</span>
+        </div>
+        <button type="button" class="btn btn--quiet btn--sm" id="demo-shelf-btn">Rejouer le rangement</button>
+      </article>
+
+      <!-- 7. État vide vivant -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">07 · Absence de résultat</p>
+          <h2>État vide vivant</h2>
+          <p>Poussière légère et micro-frémissement discret de la fiche en attente.</p>
+        </div>
+        <div class="empty-state sc-empty-alive" style="padding:1.25rem 0.75rem;">
+          <div class="empty-state__card sc-empty-card" style="margin:0;">
+            <p class="empty-state__title" style="font-size:0.98rem;">Aucun dossier trouvé</p>
+            <p class="empty-state__text" style="font-size:0.8rem;">En attente d'une nouvelle cote.</p>
+          </div>
+        </div>
+        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">Masqué automatiquement en mode réduit.</span>
+      </article>
+
+      <!-- 8. Encre qui sèche -->
+      <article class="demo-card">
+        <div>
+          <p class="eyebrow">08 · Métadonnées</p>
+          <h2>Encre qui sèche</h2>
+          <p>Apparition par diffusion courte des nouvelles étiquettes, cotes et mots-clés.</p>
+        </div>
+        <div class="demo-stage" id="demo-ink-stage">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <span class="sc-ink-tag sc-ink-tag--accent">UNIMARC</span>
+            <span class="sc-ink-tag sc-ink-tag--brass">RAMEAU</span>
+            <span class="sc-ink-tag sc-ink-tag--valid">ISBD</span>
+            <span class="sc-ink-tag">ISO 9706</span>
+            <span class="sc-ink-tag sc-ink-tag--error">DUA</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn--quiet btn--sm" id="demo-ink-btn">Révéler les étiquettes</button>
+      </article>
+    </section>
+  </main>
+
+  <script src="{% static 'scriptorium/motion/motion.js' %}" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const M = window.ScriptoriumMotion;
+
+      // Toggle manuel prefers-reduced-motion
+      const toggleBtn = document.getElementById("toggle-reduced-motion");
+      const label = document.getElementById("motion-state-label");
+      toggleBtn.addEventListener("click", () => {
+        const reduced = document.documentElement.getAttribute("data-motion") === "reduced";
+        document.documentElement.setAttribute("data-motion", reduced ? "normal" : "reduced");
+        toggleBtn.setAttribute("aria-pressed", String(!reduced));
+        label.textContent = reduced ? "Normal" : "Réduit";
+      });
+
+      // 1. Tampon
+      const stampEl = document.getElementById("demo-stamp");
+      document.querySelectorAll("[data-demo-stamp]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [text, kind] = btn.dataset.demoStamp.split("|");
+          stampEl.textContent = text;
+          stampEl.className = `sc-stamp sc-stamp--${kind}`;
+          M.triggerStamp(stampEl);
+        });
+      });
+
+      // 3. Marque-page
+      const bmCard = document.getElementById("demo-bookmark-card");
+      const bmBtn = document.getElementById("demo-bookmark-btn");
+      bmBtn.addEventListener("click", () => {
+        const next = !bmCard.classList.contains("is-bookmarked");
+        bmCard.classList.toggle("is-bookmarked", next);
+        bmCard.classList.remove("is-bookmark-animating");
+        if (next && !M.isReducedMotion()) {
+          void bmCard.offsetWidth;
+          bmCard.classList.add("is-bookmark-animating");
+        }
+        bmBtn.textContent = next ? "Retirer le marque-page" : "Poser le marque-page";
+      });
+
+      // 4. Trieuse
+      document.getElementById("demo-sorter-btn").addEventListener("click", () => {
+        M.runCardSorter(document.getElementById("demo-sorter"));
+      });
+
+      // 5. FLIP
+      const flipGrid = document.getElementById("demo-flip-grid");
+      document.querySelectorAll("[data-demo-flip]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          M.flipLayout(flipGrid, btn.dataset.demoFlip);
+        });
+      });
+
+      // 6. Étagère
+      document.getElementById("demo-shelf-btn").addEventListener("click", () => {
+        M.animateShelfFill(document.getElementById("demo-shelf").parentElement);
+      });
+
+      // 8. Encre
+      document.getElementById("demo-ink-btn").addEventListener("click", () => {
+        M.animateInkDry(document.getElementById("demo-ink-stage"));
+      });
+    });
+  </script>
+</body>
+</html>

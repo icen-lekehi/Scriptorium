@@ -1,4 +1,4 @@
-﻿from django.db import models
+from django.db import models
 
 
 class Circuit(models.Model):
@@ -14,6 +14,17 @@ class Circuit(models.Model):
 
 
 class Etape(models.Model):
+    TYPE_SAISIE = "saisie"
+    TYPE_QCM = "qcm"
+    TYPE_TRI = "tri"
+    TYPE_CAS = "cas"
+    TYPE_CHOICES = [
+        (TYPE_SAISIE, "Saisie libre"),
+        (TYPE_QCM, "QCM normatif"),
+        (TYPE_TRI, "Tri de séquence"),
+        (TYPE_CAS, "Diagnostic sur cas"),
+    ]
+
     circuit = models.ForeignKey(Circuit, on_delete=models.CASCADE, related_name="etapes")
     ordre = models.PositiveIntegerField()
     titre = models.CharField(max_length=150)
@@ -22,6 +33,14 @@ class Etape(models.Model):
     reponse_attendue = models.CharField(max_length=200)
     explication = models.TextField(blank=True, default="")
     points = models.PositiveIntegerField(default=10)
+    chapitre = models.PositiveSmallIntegerField(default=1)
+    type_activite = models.CharField(
+        max_length=16,
+        choices=TYPE_CHOICES,
+        default=TYPE_SAISIE,
+        blank=True,
+    )
+    config_activite = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["circuit", "ordre"]

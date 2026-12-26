@@ -1,81 +1,433 @@
-Set-Location C:\Users\User\Scriptorium
-
-@'
-{% extends "memoire/base.html" %}
 {% load static %}
-
-{% block content %}
-<section class="scriptorium-entete">
-  <div class="bandeau-institutionnel">
-    <p class="institution-nom">Université de Lille — Scriptorium</p>
-    <h1>{{ circuit_actif.titre }}</h1>
-    {% if circuit_actif.description %}
-      <p class="circuit-description">{{ circuit_actif.description }}</p>
-    {% endif %}
-  </div>
-
-  <nav class="navigation-ailes" aria-label="Choix du circuit">
-    {% for c in circuits %}
-      <a href="?circuit={{ c.slug }}" class="bouton-aile {% if c.slug == circuit_actif.slug %}actif{% endif %}">
-        {{ c.titre }}
+<!DOCTYPE html>
+<html lang="fr" data-circuit="{% if circuit %}{{ circuit.slug }}{% else %}circuit-du-livre{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scriptorium — {% if circuit %}{{ fil_conducteur.intitule }}{% else %}Registre de révision{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/scriptorium.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/motion.css' %}">
+</head>
+<body>
+  <header class="ledger-bar">
+    <div class="ledger-bar__inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-mark__name">Scriptorium</span>
+        <span class="brand-mark__sub">Registre · Bibliothéconomie &amp; Archivistique</span>
       </a>
-    {% endfor %}
-  </nav>
-</section>
+      <nav class="ledger-bar__nav" aria-label="Navigation principale">
+        <a href="{% url 'memoire:demo' %}" class="ledger-link">Spécimen motion</a>
+        <span class="ledger-meta">Accès libre · 200 paliers</span>
+        <span class="ledger-meta">Score : {{ score|default:0 }} pts</span>
+      </nav>
+    </div>
+  </header>
 
-<section class="cascade-container" aria-label="Parcours en cascade">
-  <ol class="cascade-liste">
-    {% for etape in etapes %}
-      <li class="palier {% if etape.id in etapes_validees_ids %}valide{% endif %} {% if forloop.first or etape.id in etapes_validees_ids %}deverrouille{% endif %}"
-          data-etape-id="{{ etape.id }}">
-        <button type="button" class="palier-tete" aria-expanded="false" data-action="ouvrir-palier">
-          <span class="numero-palier">{{ etape.ordre }}</span>
-          <span class="palier-titre">{{ etape.titre }}</span>
-          <span class="sceau-etat">
-            {% if etape.id in etapes_validees_ids %}Sceau émeraude{% else %}+{{ etape.points }} pts{% endif %}
-          </span>
-        </button>
-
-        <div class="palier-corps" hidden>
-          <p class="palier-enonce">{{ etape.enonce }}</p>
-
-          {% if etape.indice %}
-            <details class="palier-indice">
-              <summary>Consulter un indice</summary>
-              <p>{{ etape.indice }}</p>
-            </details>
-          {% endif %}
-
-          {% if etape.id in etapes_validees_ids %}
-            <div class="palier-valide-bloc">
-              <p class="message-succes">Étape validée — Sceau émeraude apposé.</p>
-              {% if etape.explication %}
-                <p class="palier-explication">{{ etape.explication }}</p>
-              {% endif %}
-            </div>
-          {% else %}
-            <form method="post" action="" class="formulaire-reponse" data-etape-id="{{ etape.id }}">
-              {% csrf_token %}
-              <input type="hidden" name="etape_id" value="{{ etape.id }}">
-              <label for="reponse-{{ etape.id }}">Votre réponse :</label>
-              <div class="champ-action">
-                <input type="text"
-                       id="reponse-{{ etape.id }}"
-                       name="reponse"
-                       placeholder="Saisissez votre réponse…"
-                       autocomplete="off"
-                       required>
-                <button type="submit" class="bouton-valider">Sceller l'étape</button>
-              </div>
-              <p class="feedback-reponse" aria-live="polite"></p>
-            </form>
-          {% endif %}
+  <main class="shell">
+    <!-- En-tête du dossier actif -->
+    <section class="dossier-head" aria-labelledby="titre-dossier">
+      <div class="dossier-head__top">
+        <div>
+          <p class="eyebrow">{{ fil_conducteur.section }} · {{ fil_conducteur.role }}</p>
+          <h1 class="dossier-title" id="titre-dossier">{{ fil_conducteur.intitule }}</h1>
+          <p class="dossier-desc">{{ fil_conducteur.resume }}</p>
         </div>
-      </li>
-    {% empty %}
-      <li class="palier-vide">Aucune étape trouvée pour ce circuit.</li>
-    {% endfor %}
-  </ol>
-</section>
-{% endblock %}
-'@ | Set-Content -Path .\memoire\templates\memoire\index.html -Encoding utf8
+        <div class="ledger-stats" aria-label="Indicateurs de session">
+          <div class="stat-cell stat-cell--valid">
+            <span class="stat-cell__label">Validés</span>
+            <span class="stat-cell__val">{{ stats.nb_valides }}/100</span>
+          </div>
+          <div class="stat-cell stat-cell--error">
+            <span class="stat-cell__label">Erreurs</span>
+            <span class="stat-cell__val">{{ stats.nb_erreurs }}</span>
+          </div>
+          <div class="stat-cell stat-cell--brass">
+            <span class="stat-cell__label">À revoir</span>
+            <span class="stat-cell__val" data-stat-a-revoir>{{ stats.nb_a_revoir }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sélecteurs des deux salles / circuits -->
+    <nav class="circuits-strip" aria-label="Circuits disponibles">
+      {% for info in circuits_infos %}
+      <a href="?circuit={{ info.circuit.slug }}&amp;ordre=1#zone-etape"
+         class="circuit-tab {% if info.circuit.slug == 'circuit-du-livre' %}circuit-tab--livre{% else %}circuit-tab--archives{% endif %} {% if info.actif %}is-active{% endif %}">
+        <div>
+          <div class="circuit-tab__head">
+            <span class="circuit-tab__title">
+              {% if info.circuit.slug == 'circuit-du-livre' %}Circuit du livre{% else %}Circuit des archives{% endif %}
+            </span>
+            <span class="circuit-tab__count">{{ info.nb_valides }}/100</span>
+          </div>
+          <div class="circuit-tab__arc">{{ info.fil.intitule }}</div>
+        </div>
+        <div class="circuit-tab__cote">{{ info.fil.section }}</div>
+      </a>
+      {% endfor %}
+    </nav>
+
+    {% if circuit and etape %}
+    <div class="workspace-grid">
+      <!-- Colonne principale : Fiche bristol active -->
+      <section class="bristol-card sc-bookmark-wrap {% if est_a_revoir %}is-bookmarked{% endif %}"
+               id="zone-etape"
+               aria-labelledby="titre-etape">
+        <!-- 3. Marque-page élastique -->
+        <div class="sc-bookmark-ribbon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M3 2.2A1.2 1.2 0 0 1 4.2 1h7.6A1.2 1.2 0 0 1 13 2.2v12.1l-5-2.9-5 2.9V2.2Z"/>
+          </svg>
+        </div>
+
+        <div class="bristol-head">
+          <div class="bristol-tags">
+            <span class="sc-ink-tag sc-ink-tag--accent">{{ etape_cote }}</span>
+            <span class="sc-ink-tag">Palier {{ etape.ordre }}/100</span>
+            <span class="sc-ink-tag sc-ink-tag--brass">{{ etape_type_label }}</span>
+            <span class="sc-ink-tag">{{ etape.points }} pts</span>
+            {% if est_validee %}
+            <span class="sc-ink-tag sc-ink-tag--valid">Validé</span>
+            {% elif est_en_erreur %}
+            <span class="sc-ink-tag sc-ink-tag--error">À corriger</span>
+            {% endif %}
+          </div>
+
+          <form method="get" action="#zone-etape" class="palier-jump">
+            <input type="hidden" name="circuit" value="{{ circuit.slug }}">
+            {% if filtre != 'tous' %}<input type="hidden" name="filtre" value="{{ filtre }}">{% endif %}
+            <label for="select-ordre">Aller à</label>
+            <input type="number" id="select-ordre" name="ordre" min="1" max="100" value="{{ etape.ordre }}">
+            <button type="submit" class="btn btn--quiet btn--sm">Ouvrir</button>
+          </form>
+        </div>
+
+        {% if chapitre_courant %}
+        <p class="bristol-chapter-ref">
+          Coffre {{ chapitre_courant.numero }}/10 ({{ chapitre_courant.cote }}) · {{ chapitre_courant.phase }} — {{ chapitre_courant.titre }}
+        </p>
+        {% endif %}
+
+        <h2 class="bristol-title" id="titre-etape">{{ etape.titre }}</h2>
+
+        {% if etape_type == 'cas' and etape_config.contexte %}
+        <div class="cas-dossier">
+          <div class="cas-dossier__ref">Dossier pratique · {{ etape_config.ref_dossier }}</div>
+          <p class="cas-dossier__ctx">{{ etape_config.contexte }}</p>
+          <p class="cas-dossier__piece">{{ etape_config.piece }}</p>
+        </div>
+        {% endif %}
+
+        <p class="bristol-enonce">{{ etape.enonce }}</p>
+
+        <!-- Formulaire adapté au type d'activité -->
+        <form method="post"
+              action="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}{% if filtre != 'tous' %}&amp;filtre={{ filtre }}{% endif %}#zone-etape"
+              id="form-reponse">
+          {% csrf_token %}
+          <input type="hidden" name="circuit" value="{{ circuit.slug }}">
+          <input type="hidden" name="etape_id" value="{{ etape.pk }}">
+          <input type="hidden" name="action" value="valider">
+          <input type="hidden" name="filtre" value="{{ filtre }}">
+
+          {% if etape_type == 'qcm' or etape_type == 'cas' %}
+            {% if etape_config.options %}
+            <div class="qcm-grid" role="radiogroup" aria-label="Propositions de réponse">
+              {% for opt in etape_config.options %}
+              <label class="qcm-choice">
+                <input type="radio" name="reponse" value="{{ opt.value }}" required>
+                <span>
+                  <span class="qcm-choice__code">{{ forloop.counter|stringformat:"02d" }}.</span>
+                  {{ opt.label }}
+                </span>
+              </label>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn--primary" id="btn-valider">Valider la réponse</button>
+            {% else %}
+            <div class="answer-row">
+              <label for="champ-reponse" class="visually-hidden">Votre réponse</label>
+              <input type="text" id="champ-reponse" name="reponse" class="answer-input" placeholder="Terme, norme ou sigle attendu..." autocomplete="off">
+              <button type="submit" class="btn btn--primary" id="btn-valider">Valider</button>
+            </div>
+            {% endif %}
+
+          {% elif etape_type == 'tri' and etape_config.etapes_melangees %}
+            <p class="tri-hint">{{ etape_config.consigne }} (glisser-déposer ou flèches ↑ / ↓)</p>
+            <input type="hidden" name="tri_order" value="">
+            <input type="hidden" name="reponse" value="">
+            <ol class="tri-list" data-tri-list aria-label="Étapes à remettre dans l'ordre">
+              {% for item in etape_config.etapes_melangees %}
+              <li class="tri-item" draggable="true" data-tri-id="{{ item.id }}">
+                <span class="tri-item__rank">{{ forloop.counter }}</span>
+                <span class="tri-item__text">{{ item.texte }}</span>
+                <span class="tri-item__controls">
+                  <button type="button" class="tri-move" data-tri-move="up" aria-label="Monter cette étape">↑</button>
+                  <button type="button" class="tri-move" data-tri-move="down" aria-label="Descendre cette étape">↓</button>
+                </span>
+              </li>
+              {% endfor %}
+            </ol>
+            <button type="submit" class="btn btn--primary" id="btn-valider">Vérifier l'ordre</button>
+
+          {% else %}
+            <div class="answer-row">
+              <label for="champ-reponse" class="visually-hidden">Votre réponse</label>
+              <input
+                type="text"
+                id="champ-reponse"
+                name="reponse"
+                class="answer-input"
+                placeholder="Saisissez le terme, la norme ou le sigle attendu..."
+                autocomplete="off"
+              >
+              <button type="submit" class="btn btn--primary" id="btn-valider">Valider</button>
+            </div>
+          {% endif %}
+        </form>
+
+        <!-- Actions secondaires (navigation libre + indice + marque-page) -->
+        <div class="card-actions">
+          <div class="card-actions__group">
+            {% if prev_url %}
+            <a href="{{ prev_url }}" class="btn btn--quiet">← Précédent</a>
+            {% endif %}
+            {% if etape.indice %}
+            <button type="button" class="btn btn--quiet" id="btn-indice">Afficher l'indice</button>
+            {% endif %}
+            {% if next_url %}
+            <a href="{{ next_url }}" class="btn btn--quiet">Suivant →</a>
+            {% endif %}
+          </div>
+
+          <form method="post"
+                action="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}{% if filtre != 'tous' %}&amp;filtre={{ filtre }}{% endif %}#zone-etape"
+                data-bookmark-form>
+            {% csrf_token %}
+            <input type="hidden" name="circuit" value="{{ circuit.slug }}">
+            <input type="hidden" name="etape_id" value="{{ etape.pk }}">
+            <input type="hidden" name="action" value="toggle_a_revoir">
+            <input type="hidden" name="filtre" value="{{ filtre }}">
+            <button type="submit" class="btn btn--quiet btn--bookmark {% if est_a_revoir %}is-active{% endif %}">
+              <span data-bookmark-label>{% if est_a_revoir %}Retirer de À revoir{% else %}Marquer à revoir{% endif %}</span>
+            </button>
+          </form>
+        </div>
+
+        {% if etape.indice %}
+        <div class="hint-box" id="bloc-indice" hidden>
+          <span class="mono" style="font-size:0.74rem;text-transform:uppercase;color:var(--brass);margin-right:0.35rem;">Indice :</span>
+          {{ etape.indice }}
+        </div>
+        {% endif %}
+
+        <!-- Fiche de preuve (verdict VRAI / FAUX + explication + marque-page) -->
+        {% if verdict %}
+        <article class="proof-sheet {% if verdict != 'VRAI' %}proof-sheet--error{% endif %}"
+                 id="bloc-verdict"
+                 role="status"
+                 aria-live="polite">
+          <div class="proof-sheet__head">
+            <span class="proof-sheet__label">Fiche de preuve · {{ etape_cote }}</span>
+            <span class="sc-stamp {% if verdict == 'VRAI' %}sc-stamp--valid{% else %}sc-stamp--error{% endif %}"
+                  data-auto-stamp>
+              {{ verdict }}
+            </span>
+          </div>
+
+          <div class="proof-sheet__body">
+            {% if etape_type == 'tri' and etape_config.etapes_triees %}
+              <div><strong>Séquence attendue :</strong></div>
+              <ol style="margin:0.15rem 0 0.35rem; padding-left:1.25rem; font-size:0.89rem;">
+                {% for step in etape_config.etapes_triees %}
+                <li>{{ step }}</li>
+                {% endfor %}
+              </ol>
+            {% else %}
+              <div>
+                Réponse attendue :
+                <span class="proof-sheet__answer sc-ink-tag">{{ bonne_reponse }}</span>
+              </div>
+            {% endif %}
+            {% if explication %}
+            <div><strong>Note métier :</strong> {{ explication }}</div>
+            {% endif %}
+          </div>
+
+          <div class="proof-sheet__footer">
+            {% if next_url %}
+            <a href="{{ next_url }}" class="btn btn--primary btn--sm">Palier suivant →</a>
+            {% endif %}
+            <form method="post"
+                  action="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}{% if filtre != 'tous' %}&amp;filtre={{ filtre }}{% endif %}#zone-etape"
+                  data-bookmark-form>
+              {% csrf_token %}
+              <input type="hidden" name="circuit" value="{{ circuit.slug }}">
+              <input type="hidden" name="etape_id" value="{{ etape.pk }}">
+              <input type="hidden" name="action" value="toggle_a_revoir">
+              <input type="hidden" name="filtre" value="{{ filtre }}">
+              <button type="submit" class="btn btn--quiet btn--sm btn--bookmark {% if est_a_revoir %}is-active{% endif %}">
+                <span data-bookmark-label>{% if est_a_revoir %}Retirer de À revoir{% else %}Marquer à revoir{% endif %}</span>
+              </button>
+            </form>
+          </div>
+        </article>
+        {% endif %}
+      </section>
+
+      <!-- Colonne droite : 10 Coffres / Chapitres avec étagère de volumes -->
+      <aside class="panel" aria-labelledby="titre-coffres">
+        <div class="panel__head">
+          <h2 class="panel__title" id="titre-coffres">10 coffres du circuit</h2>
+          <span class="panel__meta">{{ stats.nb_valides }}/100</span>
+        </div>
+
+        <div class="coffres-list">
+          {% for ch in chapitres %}
+          <article class="coffre-card is-{{ ch.etat }} {% if ch.est_actif %}is-active{% endif %} {% if ch.etat == 'scelle' %}is-scelle{% endif %}">
+            <div class="coffre-card__top">
+              <span class="coffre-card__cote">{{ ch.cote }}</span>
+              <a href="?circuit={{ circuit.slug }}&amp;ordre={{ ch.debut }}&amp;chapitre={{ ch.numero }}#zone-etape"
+                 class="coffre-card__link">
+                {{ ch.titre }}
+              </a>
+              <span class="coffre-card__status">{{ ch.etat_label }}</span>
+            </div>
+            <div class="coffre-card__sub">
+              <span>{{ ch.phase }}</span>
+              <span class="mono">{{ ch.nb_valides }}/{{ ch.nb_total }}</span>
+            </div>
+            <!-- 6. Étagère qui se remplit (10 dos cliquables, accès libre) -->
+            <div class="shelf-rail shelf-rail--chapter" aria-label="Paliers {{ ch.debut }} à {{ ch.fin }}">
+              {% for vol in ch.volumes %}
+              <a href="?circuit={{ circuit.slug }}&amp;ordre={{ vol.ordre }}{% if filtre != 'tous' %}&amp;filtre={{ filtre }}{% endif %}#zone-etape"
+                 class="shelf-spine {% if vol.valide %}is-valid{% elif vol.erreur %}is-error{% elif vol.a_revoir %}is-review{% endif %} {% if vol.actif %}is-active{% endif %}"
+                 title="Palier {{ vol.ordre }}">
+                <span class="visually-hidden">Palier {{ vol.ordre }}</span>
+              </a>
+              {% endfor %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+
+    <!-- Catalogue / Trieuse de fiches bristol + Mode rayon / Mode table -->
+    <section class="catalogue-section" aria-labelledby="titre-catalogue">
+      <div class="catalogue-toolbar">
+        <div>
+          <h2 class="panel__title" id="titre-catalogue" style="margin-bottom:0.35rem;">
+            Fichier du circuit
+            {% if chapitre_filtre %}
+              <span class="sc-ink-tag" style="margin-left:0.35rem;">Coffre {{ chapitre_filtre }}</span>
+            {% endif %}
+          </h2>
+          <div class="filter-tabs" role="navigation" aria-label="Filtrer les fiches">
+            <a href="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}&amp;filtre=tous#titre-catalogue"
+               class="filter-tab {% if filtre == 'tous' %}is-active{% endif %}">
+              Tous (100)
+            </a>
+            <a href="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}&amp;filtre=erreurs#titre-catalogue"
+               class="filter-tab {% if filtre == 'erreurs' %}is-active{% endif %}">
+              Erreurs ({{ stats.nb_erreurs }})
+            </a>
+            <a href="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}&amp;filtre=a_revoir#titre-catalogue"
+               class="filter-tab {% if filtre == 'a_revoir' %}is-active{% endif %}">
+              À revoir (<span data-tab-a-revoir>{{ stats.nb_a_revoir }}</span>)
+            </a>
+            {% if chapitre_filtre %}
+            <a href="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}&amp;filtre={{ filtre }}#titre-catalogue"
+               class="filter-tab">
+              Effacer coffre ×
+            </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="catalogue-controls">
+          <label for="catalogue-search" class="visually-hidden">Rechercher une fiche</label>
+          <input type="search"
+                 id="catalogue-search"
+                 class="search-input"
+                 placeholder="Filtrer par cote, norme, titre..."
+                 value="{{ recherche }}"
+                 data-live-search>
+          <div class="view-toggle" role="group" aria-label="Disposition des fiches">
+            <button type="button" data-set-view="rayon" class="is-active">Rayon</button>
+            <button type="button" data-set-view="table">Table</button>
+          </div>
+        </div>
+      </div>
+
+      {% if etapes_catalogue %}
+      <div class="cards-container" data-view="rayon" data-catalogue-cards>
+        {% for item in etapes_catalogue %}
+        <a href="?circuit={{ circuit.slug }}&amp;ordre={{ item.ordre }}{% if filtre != 'tous' %}&amp;filtre={{ filtre }}{% endif %}#zone-etape"
+           class="index-card sc-sorter-item sc-flip-item {% if item.valide %}is-valid{% elif item.erreur %}is-error{% elif item.a_revoir %}is-review{% endif %} {% if item.actif %}is-active{% endif %}"
+           data-search="{{ item.cote }} {{ item.titre }} {{ item.type_label }} coffre {{ item.chapitre }}">
+          <div class="index-card__cote">{{ item.cote }}</div>
+          <div class="index-card__title">{{ item.titre }}</div>
+          <div class="index-card__meta">
+            <span class="sc-ink-tag">{{ item.type_label }}</span>
+            {% if item.valide %}
+            <span class="sc-ink-tag sc-ink-tag--valid">Vrai</span>
+            {% elif item.erreur %}
+            <span class="sc-ink-tag sc-ink-tag--error">×{{ item.erreur_count }}</span>
+            {% endif %}
+            {% if item.a_revoir %}
+            <span class="sc-ink-tag sc-ink-tag--brass">À revoir</span>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- 7. État vide vivant -->
+      <div class="empty-state sc-empty-alive" data-live-empty {% if etapes_catalogue %}hidden{% endif %}>
+        <div class="empty-state__card sc-empty-card">
+          <p class="empty-state__title">Aucune fiche à classer ici</p>
+          <p class="empty-state__text">
+            {% if filtre == 'erreurs' %}
+              Aucune erreur enregistrée dans ce circuit pour l'instant.
+            {% elif filtre == 'a_revoir' %}
+              Aucune fiche marquée « À revoir ». Utilisez le marque-page sur une question pour constituer votre pile.
+            {% else %}
+              Modifiez votre recherche ou revenez à l'ensemble des 100 paliers.
+            {% endif %}
+          </p>
+        </div>
+        <div>
+          <a href="?circuit={{ circuit.slug }}&amp;ordre={{ etape.ordre }}&amp;filtre=tous#titre-catalogue" class="btn btn--quiet btn--sm">
+            Afficher les 100 paliers
+          </a>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <footer class="ledger-footer">
+      <span>Scriptorium — Atelier de révision libre en bibliothéconomie et archivistique (sans chronomètre).</span>
+      <div class="ledger-footer__links">
+        <a href="{% url 'memoire:demo' %}">Spécimen motion</a>
+        {% if circuit %}
+        <form method="post" action="{% url 'memoire:reinitialiser' %}" class="inline-reset-form">
+          {% csrf_token %}
+          <input type="hidden" name="circuit" value="{{ circuit.slug }}">
+          <button type="submit" class="btn btn--quiet btn--sm">Réinitialiser ce circuit</button>
+        </form>
+        {% endif %}
+        <a href="/admin/">Administration</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="{% static 'scriptorium/motion/motion.js' %}" defer></script>
+</body>
+</html>

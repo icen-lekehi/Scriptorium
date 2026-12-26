@@ -1,0 +1,330 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scriptorium — Deux bibliothèques pour réviser le livre et les archives</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/scriptorium.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/motion.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/orbit-hero.css' %}">
+</head>
+<body class="landing-body">
+  <!-- Navigation flottante arrondie (esprit Orbit Hero) -->
+  <header class="oh-topbar">
+    <a href="{% url 'memoire:accueil' %}" class="oh-logo">Scriptorium<sup>°</sup></a>
+
+    <nav class="oh-pill-nav" aria-label="Navigation d'accueil">
+      <a href="#top" class="is-on">Présentation</a>
+      <a href="#bibliotheques">Bibliothèques</a>
+      <a href="#comment-jouer">Principe</a>
+      <a href="{% url 'memoire:demo' %}">Motion</a>
+    </nav>
+
+    <a href="{% url 'memoire:jouer' %}"
+       class="oh-nav-cta"
+       data-enter-wing="circuit-du-livre"
+       data-enter-cote="200 paliers · Accès libre"
+       data-enter-title="Entrer dans l'atelier">
+      Ouvrir l'atelier
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5"/></svg>
+    </a>
+  </header>
+
+  <main id="top">
+    <!-- Scène principale Orbit Cards Hero (adaptée en HTML/CSS/JS vanilla) -->
+    <div class="oh-wrap">
+      <section class="oh" data-orbit-hero aria-labelledby="hero-titre">
+        <div class="oh-stage">
+          <h1 class="oh-abs oh-h1" id="hero-titre">
+            <span class="l1">Le livre et les archives,</span>
+            <span class="l2">à votre propre rythme.</span>
+          </h1>
+
+          <p class="oh-abs oh-sub">
+            Scriptorium est un jeu sérieux de révision en bibliothéconomie et en archivistique :<br>
+            200 paliers répartis en 20 coffres indexés, sans chronomètre ni pénalité de temps.
+          </p>
+
+          <div class="oh-abs oh-ctas">
+            <a href="?circuit=circuit-du-livre&amp;ordre=1#zone-etape"
+               class="oh-cta oh-cta--livre"
+               data-enter-wing="circuit-du-livre"
+               data-enter-cote="Section Bibliothèque · L-001 à L-100"
+               data-enter-title="L’ouverture d’un fonds municipal">
+              Voie du livre
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5"/></svg>
+            </a>
+            <a href="?circuit=circuit-des-archives&amp;ordre=1#zone-etape"
+               class="oh-cta oh-cta--archives"
+               data-enter-wing="circuit-des-archives"
+               data-enter-cote="Section Archives · A-001 à A-100"
+               data-enter-title="L’audit d’un dépôt menacé">
+              Voie des archives
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5"/></svg>
+            </a>
+          </div>
+
+          <!-- Lignes courbes animées liant les cartes flottantes à la bibliothèque centrale -->
+          <svg class="oh-abs oh-lines" viewBox="0 0 1440 820" aria-hidden="true">
+            <path class="oh-base" style="--len:250" d="M265 446C285 505 345 538 485 548" />
+            <path class="oh-base" style="--len:250" d="M1175 492C1150 532 1095 552 955 558" />
+            <path class="oh-pulse" d="M265 446C285 505 345 538 485 548" />
+            <path class="oh-pulse r" d="M1175 492C1150 532 1095 552 955 558" />
+          </svg>
+
+          <!-- Scène 3D : Arche / bibliothèque illustrée + anneau rotatif de fiches courbées -->
+          <div class="oh-abs oh-scene" aria-hidden="true">
+            <div class="oh-world">
+              <div class="oh-centerpiece">
+                <svg viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Ombre portée douce -->
+                  <ellipse cx="260" cy="332" rx="196" ry="18" fill="#1C1917" fill-opacity="0.08"/>
+
+                  <!-- Arche architecturale papier/pierre -->
+                  <path d="M98 326V146C98 67 169 18 260 18C351 18 422 67 422 146V326H98Z" fill="#EFE7D6" stroke="#CBB09F" stroke-width="2.5"/>
+                  <path d="M116 326V150C116 80 179 36 260 36C341 36 404 80 404 150V326H116Z" fill="#FBF8F1" stroke="#D5C8B1" stroke-width="1.5"/>
+
+                  <!-- Oculi / plaque de cote -->
+                  <rect x="206" y="54" width="108" height="24" rx="12" fill="#E6DECB" stroke="#9C742B" stroke-width="1.2"/>
+                  <text x="260" y="70" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#1C1917" letter-spacing="1.4">BIB · ARC</text>
+
+                  <!-- Bibliothèque gauche (Voie du livre — Cuir) -->
+                  <rect x="136" y="96" width="114" height="218" rx="8" fill="#E6DECB" stroke="#BFA886" stroke-width="1.8"/>
+                  <rect x="142" y="162" width="102" height="7" rx="3" fill="#9E8562"/>
+                  <rect x="142" y="232" width="102" height="7" rx="3" fill="#9E8562"/>
+                  <rect x="142" y="302" width="102" height="7" rx="3" fill="#9E8562"/>
+                  <!-- Livres cuir étagère 1 -->
+                  <rect x="147" y="108" width="14" height="54" rx="3" fill="#6F262B"/>
+                  <rect x="164" y="116" width="13" height="46" rx="3" fill="#8C363B"/>
+                  <rect x="180" y="104" width="16" height="58" rx="3" fill="#9C742B"/>
+                  <rect x="199" y="114" width="14" height="48" rx="3" fill="#6F262B"/>
+                  <rect x="216" y="112" width="12" height="50" rx="3" fill="#541B1F" transform="rotate(6 222 162)"/>
+                  <!-- Livres cuir étagère 2 -->
+                  <rect x="148" y="178" width="15" height="54" rx="3" fill="#541B1F"/>
+                  <rect x="166" y="186" width="14" height="46" rx="3" fill="#9C742B"/>
+                  <rect x="183" y="175" width="16" height="57" rx="3" fill="#6F262B"/>
+                  <rect x="202" y="184" width="13" height="48" rx="3" fill="#2E6347"/>
+                  <rect x="219" y="179" width="15" height="53" rx="3" fill="#8C363B"/>
+                  <!-- Livres cuir étagère 3 -->
+                  <rect x="149" y="248" width="16" height="54" rx="3" fill="#6F262B"/>
+                  <rect x="168" y="258" width="13" height="44" rx="3" fill="#8C363B"/>
+                  <rect x="184" y="246" width="14" height="56" rx="3" fill="#9C742B"/>
+                  <rect x="201" y="254" width="17" height="48" rx="3" fill="#541B1F"/>
+                  <rect x="221" y="251" width="15" height="51" rx="3" fill="#6F262B"/>
+
+                  <!-- Bibliothèque droite (Voie des archives — Bleu de Prusse) -->
+                  <rect x="270" y="96" width="114" height="218" rx="8" fill="#E6DECB" stroke="#BFA886" stroke-width="1.8"/>
+                  <rect x="276" y="162" width="102" height="7" rx="3" fill="#9E8562"/>
+                  <rect x="276" y="232" width="102" height="7" rx="3" fill="#9E8562"/>
+                  <rect x="276" y="302" width="102" height="7" rx="3" fill="#9E8562"/>
+                  <!-- Boîtes d'archives étagère 1 -->
+                  <rect x="282" y="110" width="22" height="52" rx="3" fill="#244052"/>
+                  <rect x="286" y="122" width="14" height="10" rx="2" fill="#FBF8F1"/>
+                  <rect x="307" y="110" width="22" height="52" rx="3" fill="#315469"/>
+                  <rect x="311" y="122" width="14" height="10" rx="2" fill="#FBF8F1"/>
+                  <rect x="332" y="106" width="16" height="56" rx="3" fill="#9C742B"/>
+                  <rect x="351" y="114" width="21" height="48" rx="3" fill="#244052"/>
+                  <rect x="355" y="126" width="13" height="9" rx="2" fill="#FBF8F1"/>
+                  <!-- Boîtes d'archives étagère 2 -->
+                  <rect x="282" y="180" width="16" height="52" rx="3" fill="#2E6347"/>
+                  <rect x="301" y="180" width="24" height="52" rx="3" fill="#244052"/>
+                  <rect x="306" y="192" width="14" height="10" rx="2" fill="#FBF8F1"/>
+                  <rect x="328" y="182" width="22" height="50" rx="3" fill="#192E3C"/>
+                  <rect x="332" y="194" width="14" height="10" rx="2" fill="#FBF8F1"/>
+                  <rect x="353" y="176" width="18" height="56" rx="3" fill="#315469"/>
+                  <!-- Boîtes d'archives étagère 3 -->
+                  <rect x="282" y="248" width="24" height="54" rx="3" fill="#244052"/>
+                  <rect x="287" y="261" width="14" height="10" rx="2" fill="#FBF8F1"/>
+                  <rect x="309" y="252" width="22" height="50" rx="3" fill="#315469"/>
+                  <rect x="313" y="264" width="14" height="9" rx="2" fill="#FBF8F1"/>
+                  <rect x="334" y="246" width="14" height="56" rx="3" fill="#9C742B"/>
+                  <rect x="351" y="250" width="21" height="52" rx="3" fill="#244052"/>
+
+                  <!-- Petit lutrin / fiche ouverte au premier plan -->
+                  <rect x="196" y="294" width="128" height="34" rx="8" fill="#1C1917"/>
+                  <path d="M210 294L258 286V312L210 318V294Z" fill="#FBF8F1" stroke="#D5C8B1"/>
+                  <path d="M310 294L262 286V312L310 318V294Z" fill="#F2ECE0" stroke="#D5C8B1"/>
+                  <line x1="220" y1="300" x2="248" y2="296" stroke="#CBB09F" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="220" y1="308" x2="244" y2="304" stroke="#CBB09F" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="272" y1="296" x2="300" y2="300" stroke="#244052" stroke-width="2" stroke-linecap="round" stroke-opacity="0.55"/>
+                  <line x1="272" y1="304" x2="296" y2="308" stroke="#244052" stroke-width="2" stroke-linecap="round" stroke-opacity="0.55"/>
+                </svg>
+              </div>
+              <div class="oh-ringwrap">
+                <div class="oh-orb">
+                  <div class="oh-spin" data-orbit-spin></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cartes flottantes interactives des deux voies -->
+          <a href="?circuit=circuit-du-livre&amp;ordre=1#zone-etape"
+             class="oh-card oh-cardL"
+             data-enter-wing="circuit-du-livre"
+             data-enter-cote="Section Bibliothèque · L-001 à L-100"
+             data-enter-title="L’ouverture d’un fonds municipal">
+            <span class="oh-card__badge">Voie 01 · Cuir</span>
+            <h3>Circuit du livre</h3>
+            <p>Ouvrir un fonds municipal : marchés, signalement, Dewey, RAMEAU, SIGB et désherbage.</p>
+            <span class="oh-card__foot">10 coffres · 100 paliers →</span>
+          </a>
+
+          <a href="?circuit=circuit-des-archives&amp;ordre=1#zone-etape"
+             class="oh-card oh-cardR"
+             data-enter-wing="circuit-des-archives"
+             data-enter-cote="Section Archives · A-001 à A-100"
+             data-enter-title="L’audit d’un dépôt menacé">
+            <span class="oh-card__badge">Voie 02 · Prusse</span>
+            <h3>Circuit des archives</h3>
+            <p>Auditer un dépôt menacé : 3 âges, DUA, sort final, ISAD(G), EAD, OAIS et RGPD.</p>
+            <span class="oh-card__foot">10 coffres · 100 paliers →</span>
+          </a>
+
+          <!-- Sceau circulaire rotatif -->
+          <div class="oh-abs oh-badge" aria-hidden="true">
+            <svg class="oh-badge-spin" viewBox="0 0 96 96">
+              <defs>
+                <path id="sc-orbit-circ" d="M48 48m-38 0a38 38 0 1 1 76 0a38 38 0 1 1 -76 0" />
+              </defs>
+              <text>
+                <textPath href="#sc-orbit-circ" startOffset="0" textLength="232">200 PALIERS • ACCÈS LIBRE • SANS CHRONO •</textPath>
+              </text>
+            </svg>
+            <svg class="oh-star" viewBox="-14 -14 28 28">
+              <path d="M0-13C1.2-3.5 3.5-1.2 13 0C3.5 1.2 1.2 3.5 0 13C-1.2 3.5-3.5 1.2-13 0C-3.5-1.2-1.2-3.5 0-13Z" fill="#6F262B"/>
+            </svg>
+          </div>
+
+          <div class="oh-abs oh-cornerL">
+            <span class="oh-corner-rule"></span>
+            <p class="oh-corner-text">
+              Saisie, QCM normatif,<br>tri métier &amp; cas pratiques.
+            </p>
+          </div>
+
+          <div class="oh-abs oh-cornerR">
+            <span class="oh-corner-rule"></span>
+            <p class="oh-corner-text">
+              Progression sauvegardée<br>en session ({{ total_valides }}/200).
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section des deux bibliothèques indexées avec livres cliquables -->
+    <section class="landing-section" id="bibliotheques" aria-labelledby="titre-bibs">
+      <div class="section-intro">
+        <p class="eyebrow">Navigation par rayonnages</p>
+        <h2 id="titre-bibs">Deux bibliothèques indexées</h2>
+        <p>
+          Chaque volume représente un coffre de 10 paliers. Choisissez librement un dos de livre
+          pour ouvrir la voie correspondante avec sa transition d'entrée dédiée.
+        </p>
+      </div>
+
+      <div class="bookcases-grid">
+        {% for etagere in etageres %}
+        <article class="bookcase {% if etagere.est_livre %}bookcase--livre{% else %}bookcase--archives{% endif %}">
+          <div class="bookcase__head">
+            <div>
+              <span class="bookcase__index-plate">{{ etagere.fil.section }}</span>
+              <h3 class="bookcase__title">
+                {% if etagere.est_livre %}Bibliothèque du livre{% else %}Dépôt des archives{% endif %}
+              </h3>
+              <p class="bookcase__arc">{{ etagere.fil.intitule }}</p>
+            </div>
+            <span class="bookcase__score">{{ etagere.stats.nb_valides }}/100</span>
+          </div>
+
+          <div class="bookcase__cabinet" aria-label="Étagère indexée {{ etagere.slug }}">
+            {% for tab in etagere.tablettes %}
+            <div class="shelf-unit">
+              <div class="shelf-unit__label">
+                <span>Rayon 0{{ tab.index }}</span>
+                <span class="shelf-unit__plaque">{{ tab.plage }}</span>
+              </div>
+              <div class="shelf-books">
+                {% for livre in tab.livres %}
+                <a href="?circuit={{ etagere.slug }}&amp;ordre={{ livre.debut }}&amp;chapitre={{ livre.numero }}#zone-etape"
+                   class="book-spine {% if livre.etat == 'clos' %}is-clos{% endif %} {% if livre.incline %}is-leaning{% endif %}"
+                   style="--bh: {{ livre.hauteur }};"
+                   data-enter-wing="{{ etagere.slug }}"
+                   data-enter-cote="{{ livre.cote }} · Paliers {{ livre.debut }}–{{ livre.fin }}"
+                   data-enter-title="{{ livre.titre }}"
+                   title="Coffre {{ livre.numero }} — {{ livre.titre }} ({{ livre.nb_valides }}/{{ livre.nb_total }} validés)">
+                  <span class="book-spine__band" aria-hidden="true"></span>
+                  <span class="book-spine__title">{{ livre.phase }}</span>
+                  <span class="book-spine__tag">{{ livre.nb_valides }}/10</span>
+                </a>
+                {% endfor %}
+              </div>
+              <div class="shelf-plank" aria-hidden="true"></div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="bookcase__foot">
+            <span class="bookcase__legend">{{ etagere.fil.role }} · 10 coffres cliquables</span>
+            <a href="?circuit={{ etagere.slug }}&amp;ordre=1#zone-etape"
+               class="btn {% if etagere.est_livre %}btn--primary{% else %}btn--quiet{% endif %} btn--sm"
+               style="border-radius:999px;padding:0.42rem 0.95rem;"
+               data-enter-wing="{{ etagere.slug }}"
+               data-enter-cote="{{ etagere.fil.section }}"
+               data-enter-title="{{ etagere.fil.intitule }}">
+              Entrer dans cette voie →
+            </a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Explication synthétique du jeu en 3 étapes -->
+    <section class="landing-section" id="comment-jouer" aria-labelledby="titre-how">
+      <div class="section-intro">
+        <p class="eyebrow">Mode d'emploi</p>
+        <h2 id="titre-how">Un parcours pensé pour la mémoire active</h2>
+        <p>Pas de compte à rebours ni de surcharge visuelle : vous explorez, validez et révisez vos fiches à votre rythme.</p>
+      </div>
+
+      <div class="how-grid">
+        <article class="how-card">
+          <span class="how-card__num">01</span>
+          <h3>Choisir une voie &amp; un coffre</h3>
+          <p>Entrez par la <strong>Voie du livre</strong> ou la <strong>Voie des archives</strong>. Les 20 coffres sont tous ouverts en accès libre de 1 à 100.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-card__num">02</span>
+          <h3>Varier les réflexes métier</h3>
+          <p>Alternez saisie libre (tolérante aux accents et à la casse), QCM normatifs à pièges, tris chronologiques par glisser-déposer et diagnostics sur dossier.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-card__num">03</span>
+          <h3>Consolider avec la fiche de preuve</h3>
+          <p>Chaque verdict <code>VRAI</code> ou <code>FAUX</code> affiche la réponse attendue, une note métier et un marque-page pour alimenter votre pile « À revoir ».</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell" style="padding-top:0;padding-bottom:2rem;">
+    <div class="ledger-footer">
+      <span>Scriptorium — Atelier de révision libre en bibliothéconomie et archivistique.</span>
+      <div class="ledger-footer__links">
+        <a href="{% url 'memoire:jouer' %}">Atelier</a>
+        <a href="{% url 'memoire:demo' %}">Spécimen motion</a>
+        <a href="/admin/">Administration</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'scriptorium/motion/orbit-hero.js' %}" defer></script>
+</body>
+</html>

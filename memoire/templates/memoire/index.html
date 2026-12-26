@@ -11,15 +11,17 @@
   <link rel="stylesheet" href="{% static 'scriptorium/motion/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'scriptorium/motion/scriptorium.css' %}">
   <link rel="stylesheet" href="{% static 'scriptorium/motion/motion.css' %}">
+  <link rel="stylesheet" href="{% static 'scriptorium/motion/orbit-hero.css' %}">
 </head>
 <body>
   <header class="ledger-bar">
     <div class="ledger-bar__inner">
-      <a href="/" class="brand-mark">
+      <a href="{% url 'memoire:accueil' %}" class="brand-mark">
         <span class="brand-mark__name">Scriptorium</span>
         <span class="brand-mark__sub">Registre · Bibliothéconomie &amp; Archivistique</span>
       </a>
       <nav class="ledger-bar__nav" aria-label="Navigation principale">
+        <a href="{% url 'memoire:accueil' %}" class="ledger-link">← Accueil</a>
         <a href="{% url 'memoire:demo' %}" class="ledger-link">Spécimen motion</a>
         <span class="ledger-meta">Accès libre · 200 paliers</span>
         <span class="ledger-meta">Score : {{ score|default:0 }} pts</span>
@@ -27,7 +29,7 @@
     </div>
   </header>
 
-  <main class="shell">
+  <main class="shell workspace-arrive">
     <!-- En-tête du dossier actif -->
     <section class="dossier-head" aria-labelledby="titre-dossier">
       <div class="dossier-head__top">
@@ -57,6 +59,9 @@
     <nav class="circuits-strip" aria-label="Circuits disponibles">
       {% for info in circuits_infos %}
       <a href="?circuit={{ info.circuit.slug }}&amp;ordre=1#zone-etape"
+         data-enter-wing="{{ info.circuit.slug }}"
+         data-enter-cote="{{ info.fil.section }}"
+         data-enter-title="{{ info.fil.intitule }}"
          class="circuit-tab {% if info.circuit.slug == 'circuit-du-livre' %}circuit-tab--livre{% else %}circuit-tab--archives{% endif %} {% if info.actif %}is-active{% endif %}">
         <div>
           <div class="circuit-tab__head">
@@ -429,5 +434,6 @@
   </main>
 
   <script src="{% static 'scriptorium/motion/motion.js' %}" defer></script>
+  <script src="{% static 'scriptorium/motion/orbit-hero.js' %}" defer></script>
 </body>
 </html>

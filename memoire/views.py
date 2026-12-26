@@ -178,7 +178,96 @@ def _stats_circuit(circuit: Circuit, validees_store: dict, erreurs_store: dict, 
     }
 
 
-def index(request):
+def _construire_etageres_accueil(
+    circuits: list[Circuit],
+    validees_store: dict,
+    erreurs_store: dict,
+    a_revoir_store: dict,
+) -> list[dict]:
+    """Construit les données des deux bibliothèques indexées pour la page d'accueil."""
+    etageres = []
+    # Hauteurs variées pour un rendu naturel de dos de livres sur étagère
+    hauteurs_palette = (92, 78, 86, 96, 82, 90, 74, 88, 94, 80)
+
+    for circuit in circuits:
+        fc = obtenir_fil_conducteur(circuit.slug)
+        st = _stats_circuit(circuit, validees_store, erreurs_store, a_revoir_store)
+        etapes_circuit = list(circuit.etapes.order_by("ordre"))
+        chapitres = _construire_chapitres(
+            circuit, etapes_circuit, validees_store, erreurs_store, a_revoir_store, None
+        )
+        # Découper en 2 tablettes de 5 volumes/coffres chacune
+        tablettes = []
+        for idx_tab, slice_ch in enumerate((chapitres[:5], chapitres[5:10])):
+            livres = []
+            for j, ch in enumerate(slice_ch):
+                g_idx = idx_tab * 5 + j
+                livres.append(
+                    {
+                        **ch,
+                        "hauteur": hauteurs_palette[g_idx % len(hauteurs_palette)],
+                        "incline": (g_idx == 4 or g_idx == 9),
+                    }
+                )
+            tablettes.append(
+                {
+                    "index": idx_tab + 1,
+                    "plage": f"{fc['cote_prefixe']}-{(idx_tab * 50) + 1:03d} → {fc['cote_prefixe']}-{(idx_tab + 1) * 50:03d}",
+                    "livres": livres,
+                }
+            )
+        etageres.append(
+            {
+                "circuit": circuit,
+                "slug": circuit.slug,
+                "est_livre": circuit.slug == "circuit-du-livre",
+                "fil": fc,
+                "stats": st,
+                "chapitres": chapitres,
+                "tablettes": tablettes,
+            }
+        )
+    return etageres
+
+
+def _est_visite_accueil(request) -> bool:
+    if request.method != "GET":
+        return False
+    params_jeu = ("circuit", "ordre", "palier", "etape", "filtre", "chapitre", "q")
+    return not any(request.GET.get(p) for p in params_jeu)
+
+
+def accueil(request):
+    circuits = list(Circuit.objects.filter(slug__in=CIRCUITS_SLUGS).order_by("id"))
+    validees_store, erreurs_store, a_revoir_store = _assurer_stores_session(request)
+    score = int(request.session.get("scriptorium_score", 0))
+    etageres = _construire_etageres_accueil(circuits, validees_store, erreurs_store, a_revoir_store)
+
+    total_valides = sum(e["stats"]["nb_valides"] for e in etageres)
+    total_erreurs = sum(e["stats"]["nb_erreurs"] for e in etageres)
+    total_a_revoir = sum(e["stats"]["nb_a_revoir"] for e in etageres)
+
+    return render(
+        request,
+        "memoire/accueil.html",
+        {
+            "etageres": etageres,
+            "score": score,
+            "total_valides": total_valides,
+            "total_erreurs": total_erreurs,
+            "total_a_revoir": total_a_revoir,
+        },
+    )
+
+
+def jouer(request):
+    return index(request, force_workspace=True)
+
+
+def index(request, force_workspace: bool = False):
+    if not force_workspace and _est_visite_accueil(request):
+        return accueil(request)
+
     circuits = list(Circuit.objects.filter(slug__in=CIRCUITS_SLUGS).order_by("id"))
     circuit = _resoudre_circuit(request)
     validees_store, erreurs_store, a_revoir_store = _assurer_stores_session(request)

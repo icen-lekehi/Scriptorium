@@ -150,8 +150,8 @@ textarea {
   background: var(--bristol);
   border: 1px solid var(--rule);
   border-top: 3px solid var(--ink);
-  border-radius: var(--radius-card);
-  padding: 1.25rem 1.4rem;
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
   box-shadow: var(--shadow-slip);
   margin-bottom: 1.25rem;
 }
@@ -383,8 +383,8 @@ textarea {
   background: var(--bristol);
   border: 1px solid var(--rule-warm);
   border-top: 4px solid var(--accent, var(--leather));
-  border-radius: var(--radius-card);
-  padding: 1.4rem 1.5rem 1.5rem;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.6rem 1.6rem;
   box-shadow: var(--shadow-slip);
 }
 
@@ -413,11 +413,11 @@ textarea {
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 0.18rem 0.45rem;
+  padding: 0.22rem 0.55rem;
   border: 1px solid var(--rule-warm);
   background: var(--paper);
   color: var(--ink-muted);
-  border-radius: 1px;
+  border-radius: 6px;
 }
 
 .sc-ink-tag--accent {
@@ -817,8 +817,8 @@ textarea {
 .panel {
   background: var(--bristol);
   border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-  padding: 1rem 1.1rem;
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.2rem;
   box-shadow: var(--shadow-slip);
 }
 
@@ -947,8 +947,8 @@ textarea {
   margin-top: 1.5rem;
   background: var(--bristol);
   border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-  padding: 1.2rem 1.35rem;
+  border-radius: var(--radius-lg);
+  padding: 1.3rem 1.45rem;
   box-shadow: var(--shadow-slip);
 }
 
